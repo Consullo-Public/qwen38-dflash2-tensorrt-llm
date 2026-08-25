@@ -46,6 +46,23 @@ The first public release must reproduce at least 95% of the DFlash2 reference me
 
 The short-context reference is not the chief-application default. Five-trial production-shaped measurements select target-only at batch 15 for 3,200–4,000-token inputs. At 16,000 tokens, target-only batch 8 and DFlash2 batch 2 were within 0.06% aggregate throughput, below the 3% policy threshold, so target-only remains the baseline. DFlash2 K6 is the alternate for application runs dominated by short input and long decode.
 
+### Production-shaped prefill and decode throughput
+
+The following values are five-trial medians from one GeForce RTX 5090. Each row states the exact post-chat-template input size and the largest capacity-qualified batch tested for that profile. Outputs were fixed at 128 tokens per request for 3,200–4,000-token inputs and 64 tokens for the 16,000-token input.
+
+| Input context (tokens/request) | Profile | Batch size | Aggregate NVFP4 GPU prefill (tok/s) | Aggregate decode (tok/s) |
+|---:|---|---:|---:|---:|
+| 3,200 | Target-only | 15 | 9,110.49 | **256.64** |
+| 3,200 | DFlash2 K6 | 4 | 11,583.50 | 226.71 |
+| 3,900 | Target-only | 15 | 10,670.58 | **223.55** |
+| 3,900 | DFlash2 K6 | 4 | 11,825.65 | 186.29 |
+| 4,000 | Target-only | 15 | 10,886.04 | **218.76** |
+| 4,000 | DFlash2 K6 | 4 | 12,098.23 | 195.42 |
+| 16,000 | Target-only | 8 | 8,792.05 | 29.03 |
+| 16,000 | DFlash2 K6 | 2 | 9,032.26 | 29.05 |
+
+Aggregate GPU prefill throughput is derived per trial as `(batch size × input tokens) / sum(recorded GPU context-forward duration)` and then medianed across the five trials. It isolates the hardware context-forward work; it is not TTFT and excludes queueing, transport, chunk scheduling gaps, and first-token work. Aggregate decode throughput is total generated tokens divided by synchronized batch wall time. See the [raw results, methodology, latency percentiles, and NVFP4 confirmation](https://github.com/Consullo-Public/TensorRT-LLM/tree/codex/public-landing/examples/consullo/qwen38_dflash2/results/minsky-rtx5090-2026-08-25-policy-learning).
+
 ## Release qualification
 
 Every supported release must pass:
