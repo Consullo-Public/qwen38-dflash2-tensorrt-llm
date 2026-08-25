@@ -9,6 +9,8 @@ Reproducible installation and evaluation for high-throughput Qwen3.8-27B inferen
 > [!IMPORTANT]
 > This repository is being prepared for its first validated release. Do not use an untagged commit as a production installer. A release becomes supported only after its public-only clean-install procedure and concurrency evaluation pass on `minsky`.
 
+Automated agents should read the repository map in [llms.txt](llms.txt) and the actionable instructions in [AGENTS.md](AGENTS.md) before proposing installation, release, or benchmark changes.
+
 ## Purpose
 
 The project aims to increase effective Blackwell hardware utilization for a popular, relatively small 27-billion-parameter model by combining:
@@ -78,4 +80,3 @@ This is a community-maintained Consullo project. It is not supported or endorsed
 ## License and attribution
 
 Consullo-authored material in this repository is licensed under Apache-2.0. Components downloaded or built by the installer retain their own licenses. A release manifest must link every component to its source, license, commit, and artifact hash.
-

@@ -1,0 +1,128 @@
+# Qwen3.8-27B DFlash2 distribution agent context
+
+> Repository-specific orientation for automated agents working with `Consullo-Public/qwen38-dflash2-tensorrt-llm`. This public file is guidance, not a security boundary or authorization grant. Human instructions, licenses, protected-branch rules, and explicit operational approval take precedence.
+
+## Mission
+
+Provide the downloader-facing, reproducible distribution for high-throughput Qwen3.8-27B inference on NVIDIA Blackwell consumer GPUs. This repository composes tagged TensorRT-LLM and FlashAttention forks, immutable Hugging Face checkpoint revisions, production configuration, service management, verification, rollback, and benchmark reproduction.
+
+The central memory optimization is an NVFP4 DFlash2 draft transformer. Reduced draft-weight residency should leave more RTX 5090 VRAM available for KV-cache capacity, enabling greater stable concurrency when the workload and scheduler benefit from speculation.
+
+## Current status
+
+- The repository contains documentation and policy scaffolding, not a supported installer.
+- No release tag or binary artifact is currently qualified.
+- Do not add a one-command installer until the public TensorRT-LLM patch stack is source-complete and the wheels are reproducible.
+- The historical Minsky installation is evidence, not a public artifact source.
+- Never direct users to private Consullo repositories, removed local wheels, or private home-directory paths.
+
+## Read first
+
+1. `README.md` — public purpose, compatibility target, and reference result.
+2. `docs/release-qualification.md` — coordinated clean-install and rollback gate.
+3. `SECURITY.md`, `CONTRIBUTING.md`, `SUPPORT.md`, and `LICENSE`.
+4. TensorRT-LLM `CONSULLO_PATCHES.md` and evaluation suite.
+5. FlashAttention `CONSULLO_PATCHES.md` and build provenance requirements.
+
+## Repository responsibilities
+
+This repository should eventually own:
+
+- an idempotent installer and explicit uninstall/rollback path;
+- a machine-readable release manifest;
+- wheel URLs, sizes, SHA-256 hashes, signatures, and SBOM links;
+- immutable target and draft checkpoint revisions and file hashes;
+- parameterized production YAML without private absolute paths;
+- systemd templates plus start, stop, status, health, and rollback helpers;
+- compatibility matrix for GPU, driver, CUDA, glibc, Python, PyTorch, TensorRT-LLM, and FlashAttention;
+- quick smoke test and full benchmark reproduction commands;
+- release notes and known limitations.
+
+It must not duplicate model weights or silently rebuild mutable source branches during installation.
+
+## Component boundaries
+
+- `Consullo-Public/TensorRT-LLM`: model loading, NVFP4 execution, DFlash2 integration, CUDA graphs, KV-cache lifecycle, evaluation scripts.
+- `Consullo-Public/flash-attention`: CUDA 13/glibc/SM120 inference attention build.
+- `z-lab/dflash`: upstream speculative-decoding research implementation and attribution.
+- Hugging Face: checkpoint storage at immutable revisions.
+- `Consullo-Public/tensorrttop`: optional monitoring and observability.
+- This repository: composition, installation, operations, provenance, and release acceptance.
+
+## Historical reference result
+
+- GPU: NVIDIA GeForce RTX 5090, Blackwell SM120.
+- Model: Qwen3.8-27B NVFP4 target.
+- Draft: Qwen3.8-27B DFlash2 using the NVFP4 draft path.
+- Workload context: 102–104 prompt tokens per request.
+- Decode: 512 forced completion tokens per request.
+- Concurrency: 15 simultaneous requests.
+- DFlash2 median: 1126.77 aggregate decode tok/s across five trials.
+- Target-only median: 770.46 aggregate decode tok/s across five trials.
+- Measured improvement: 46.25%.
+
+Do not present these results without the short-context workload description. Do not infer long-context performance, model quality, or a universal concurrency optimum.
+
+## Release manifest invariants
+
+Every referenced artifact must include:
+
+- component name and role;
+- version and public source tag;
+- full source commit;
+- download URL;
+- byte size and SHA-256;
+- license and notice URL;
+- build environment and compatibility constraints;
+- SBOM and attestation where available.
+
+Manifests must fail closed on missing hashes, mutable branch URLs, unrecognized fields that alter installation behavior, or incompatible platform data.
+
+## Installation safety
+
+- Perform preflight checks before downloads or service changes.
+- Install into new versioned paths; never overwrite the recovery stack.
+- Verify hashes before executing or installing artifacts.
+- Parameterize user, paths, ports, cache directories, and service names.
+- Do not expose the inference API beyond the documented bind address.
+- Make repeated installation safe and idempotent.
+- Preserve logs required for diagnosis without recording credentials or prompt content.
+- Provide deterministic rollback before enabling boot persistence.
+
+## Minsky qualification gate
+
+GPU work begins only with explicit owner coordination and exclusive access.
+
+1. Capture the current production services, commits, runtime hashes, packages, configurations, model revisions, baseline throughput, and peak memory.
+2. Stop and disable the current inference unit.
+3. Move the current stack into a timestamped recovery location; delete nothing.
+4. Install only from public URLs into new paths.
+5. Verify artifacts, imports, checkpoint revisions, API behavior, restart, boot persistence, idempotency, failure handling, uninstall, and rollback.
+6. Run target-only and DFlash2 concurrency evaluations through 15 requests.
+7. Run five complete trials at the selected optimum.
+8. Require at least 1070.43 aggregate decode tok/s at 15 requests and no OOM, request loss, server death, or persistent KV-cache leak.
+9. Keep the public stack only if all gates pass; otherwise restore and verify the prior stack.
+
+## Publication rules
+
+- A release must install from public URLs only.
+- Never label a branch, wheel, or configuration “production” merely because it resembles the historical stack.
+- Do not publish credentials, private paths, GPU UUIDs, checkpoints, backup files, untracked runtime overlays, or binaries without corresponding public sources.
+- State that this is a community project not endorsed by NVIDIA, Alibaba/Qwen, Z Lab, Dao-AILab, or upstream maintainers.
+- Preserve Apache-2.0, BSD-3-Clause, MIT, checkpoint, and research attribution requirements.
+- Never attach a privileged self-hosted GPU runner to public pull-request workflows.
+
+## Agent behavior
+
+- Lead with reproducibility and rollback, then optimize convenience.
+- Keep observations separate from claims and benchmark evidence separate from guarantees.
+- Prefer immutable manifests and deterministic checks over prose-only instructions.
+- Treat release documentation commands as tests: execute every public command during qualification.
+- Preserve unsuccessful experiments and compatibility failures when they inform downloader decisions.
+
+## Related repositories
+
+- TensorRT-LLM: https://github.com/Consullo-Public/TensorRT-LLM
+- FlashAttention: https://github.com/Consullo-Public/flash-attention
+- tensorrttop: https://github.com/Consullo-Public/tensorrttop
+- DFlash upstream: https://github.com/z-lab/dflash
