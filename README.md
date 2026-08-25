@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/Consullo-Public/qwen38-dflash2-tensorrt-llm?display_name=tag)](https://github.com/Consullo-Public/qwen38-dflash2-tensorrt-llm/releases)
 
-Reproducible installation and evaluation for high-throughput Qwen3.8-27B inference on NVIDIA Blackwell consumer GPUs using TensorRT-LLM, NVFP4, and DFlash2 speculative decoding.
+Reproducible installation and evaluation for high-throughput Qwen3.8-27B inference on NVIDIA Blackwell consumer GPUs using TensorRT-LLM, NVFP4, and optional DFlash2 speculative decoding.
 
 > [!IMPORTANT]
 > This repository is being prepared for its first validated release. Do not use an untagged commit as a production installer. A release becomes supported only after its public-only clean-install procedure and concurrency evaluation pass on `minsky`.
@@ -21,6 +21,10 @@ The project aims to increase effective Blackwell hardware utilization for a popu
 - request-shape-aware CUDA graph execution; and
 - a measured concurrency policy rather than a fixed, untested default.
 
+The patched TensorRT-LLM repository remains useful when DFlash2 is disabled: target-model NVFP4 loading and Blackwell `nvfp4_gemm` execution are independent of speculation. The target-only chief-application profile retains hardware-backed NVFP4 prefill while reclaiming DFlash VRAM for KV capacity. This native path was unavailable for this checkpoint in the evaluated vLLM deployment; that finding does not imply that vLLM lacks NVFP4 support for every model.
+
+See the [MEDIUM configuration policy](docs/configuration-policy.md) and its machine-readable [`medium-policy.json`](config/medium-policy.json). Policy applies for the server lifetime and therefore to the entire batch, not individual requests.
+
 “Full hardware utilization” is a project objective, not an assertion that every Blackwell execution unit is saturated for every request shape. Releases report the exact mechanisms, environment, and measured utilization evidence.
 
 ## Repository map
@@ -34,11 +38,13 @@ The project aims to increase effective Blackwell hardware utilization for a popu
 
 Upstream DFlash remains at [`z-lab/dflash`](https://github.com/z-lab/dflash). Model weights remain on Hugging Face and are pinned by immutable revision in each release manifest.
 
-## Reference performance
+## Reference performance and request-shape policy
 
 The current private production baseline on a GeForce RTX 5090 is 15 concurrent requests with a median aggregate decode rate of 1126.77 tokens/second, compared with 770.46 tokens/second for the target-only control under the recorded workload. These numbers are reference evidence, not a guarantee for other prompts, output lengths, software versions, or hardware.
 
 The first public release must reproduce at least 95% of the DFlash2 reference median (1070.43 tokens/second), without OOM, lost requests, server death, or persistent KV-cache leakage.
+
+The short-context reference is not the chief-application default. Five-trial production-shaped measurements select target-only at batch 15 for 3,200–4,000-token inputs. At 16,000 tokens, target-only batch 8 and DFlash2 batch 2 were within 0.06% aggregate throughput, below the 3% policy threshold, so target-only remains the baseline. DFlash2 K6 is the alternate for application runs dominated by short input and long decode.
 
 ## Release qualification
 

@@ -6,7 +6,7 @@
 
 Provide the downloader-facing, reproducible distribution for high-throughput Qwen3.8-27B inference on NVIDIA Blackwell consumer GPUs. This repository composes tagged TensorRT-LLM and FlashAttention forks, immutable Hugging Face checkpoint revisions, production configuration, service management, verification, rollback, and benchmark reproduction.
 
-The central memory optimization is an NVFP4 DFlash2 draft transformer. Reduced draft-weight residency should leave more RTX 5090 VRAM available for KV-cache capacity, enabling greater stable concurrency when the workload and scheduler benefit from speculation.
+The central memory optimization for short/decode-heavy workloads is an NVFP4 DFlash2 draft transformer. DFlash2 is optional: the patched TensorRT-LLM target-model NVFP4 loader and Blackwell prefill GEMMs remain valuable in target-only mode. The application-lifetime selection policy is machine-readable in `config/medium-policy.json` and explained in `docs/configuration-policy.md`.
 
 ## Current status
 
@@ -19,10 +19,11 @@ The central memory optimization is an NVFP4 DFlash2 draft transformer. Reduced d
 ## Read first
 
 1. `README.md` — public purpose, compatibility target, and reference result.
-2. `docs/release-qualification.md` — coordinated clean-install and rollback gate.
-3. `SECURITY.md`, `CONTRIBUTING.md`, `SUPPORT.md`, and `LICENSE`.
-4. TensorRT-LLM `CONSULLO_PATCHES.md` and evaluation suite.
-5. FlashAttention `CONSULLO_PATCHES.md` and build provenance requirements.
+2. `docs/configuration-policy.md` and `config/medium-policy.json` — application-lifetime target-only/DFlash selection.
+3. `docs/release-qualification.md` — coordinated clean-install and rollback gate.
+4. `SECURITY.md`, `CONTRIBUTING.md`, `SUPPORT.md`, and `LICENSE`.
+5. TensorRT-LLM `CONSULLO_PATCHES.md` and evaluation suite.
+6. FlashAttention `CONSULLO_PATCHES.md` and build provenance requirements.
 
 ## Repository responsibilities
 

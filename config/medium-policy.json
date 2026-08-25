@@ -1,0 +1,54 @@
+{
+  "formatVersion": 1,
+  "hardware": "NVIDIA GeForce RTX 5090 (Blackwell SM120)",
+  "model": "Qwen3.8-27B NVFP4",
+  "selectionScope": "SERVER_LIFETIME",
+  "policyChangeGate": {
+    "minimumSuccessfulTrials": 5,
+    "maximumFailedTrials": 0,
+    "minimumAbsoluteRelativeAggregateThroughputEffect": 0.03
+  },
+  "profiles": {
+    "CHIEF_TARGET_ONLY": {
+      "useDFlash2": false,
+      "expectedInputTokens": [3200, 3900, 4000],
+      "maxInputTokens": 16384,
+      "maxSequenceTokens": 32768,
+      "maxBatchSize": 15,
+      "applicationMaxInflight": 15,
+      "kvCacheDtype": "FP8",
+      "objective": "MAXIMUM_AGGREGATE_DECODE_TOKENS_PER_SECOND"
+    },
+    "SOURCE_HEAVY_TARGET_ONLY": {
+      "useDFlash2": false,
+      "expectedInputTokens": [16000],
+      "maxInputTokens": 16384,
+      "maxSequenceTokens": 32768,
+      "maxBatchSize": 15,
+      "applicationMaxInflight": 8,
+      "kvCacheDtype": "FP8",
+      "objective": "MAXIMUM_AGGREGATE_DECODE_TOKENS_PER_SECOND"
+    },
+    "SHORT_DECODE_HEAVY_DFLASH2": {
+      "useDFlash2": true,
+      "expectedInputTokens": [90],
+      "expectedOutputTokens": [512],
+      "maxInputTokens": 1024,
+      "maxSequenceTokens": 4096,
+      "maxBatchSize": 15,
+      "applicationMaxInflight": 15,
+      "draftLength": 6,
+      "selectorBatches": [12, 15],
+      "targetKvCacheDtype": "FP8",
+      "draftWeights": "NVFP4",
+      "objective": "MAXIMUM_AGGREGATE_DECODE_TOKENS_PER_SECOND"
+    }
+  },
+  "invariants": [
+    "One profile applies to every request in a live batch.",
+    "Drain requests and restart the server to change profiles.",
+    "Do not run target-only and DFlash2 profiles on the same endpoint simultaneously.",
+    "DFlash2 is optional; target NVFP4 prefill and decode remain hardware-backed when it is disabled."
+  ],
+  "evidence": "https://github.com/Consullo-Public/TensorRT-LLM/tree/codex/public-landing/examples/consullo/qwen38_dflash2/results/minsky-rtx5090-2026-08-25-policy-learning"
+}
