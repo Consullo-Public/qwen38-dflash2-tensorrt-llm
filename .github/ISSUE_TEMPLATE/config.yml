@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Installation and performance discussion
+    url: https://github.com/Consullo-Public/qwen38-dflash2-tensorrt-llm/discussions
+    about: Ask questions and compare environments without filing a defect.
+  - name: Security vulnerability
+    url: https://github.com/Consullo-Public/qwen38-dflash2-tensorrt-llm/security/advisories/new
+    about: Report security-sensitive findings privately.
+

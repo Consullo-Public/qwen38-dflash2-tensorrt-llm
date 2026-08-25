@@ -1,0 +1,27 @@
+name: Benchmark submission
+description: Submit reproducible throughput, latency, acceptance, or memory results.
+title: "[Benchmark]: "
+labels: [benchmark]
+body:
+  - type: input
+    attributes:
+      label: Release tag
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: GPU and driver
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Workload and configuration
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Raw result files
+      description: Link or attach versioned JSON output and the environment manifest.
+    validations:
+      required: true
+

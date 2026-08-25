@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: Qwen3.8-27B DFlash2 for TensorRT-LLM
+message: Please cite this software, its tagged release, and the upstream DFlash and model publications used by your configuration.
+type: software
+authors:
+  - family-names: Reed
+    given-names: Stephen L.
+repository-code: https://github.com/Consullo-Public/qwen38-dflash2-tensorrt-llm
+license: Apache-2.0
+

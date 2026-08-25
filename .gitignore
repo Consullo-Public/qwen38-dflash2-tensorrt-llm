@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.whl
+*.safetensors
+*.engine
+*.plan
+*.orig
+*.pre-*
+results/local/
+build/
+dist/
+
